@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AUZ Launcher</title>
+<style>
+:root{--bg-color:#000;--surface-color:rgba(255,255,255,.04);--surface-hover:rgba(255,255,255,.09);--drawer-bg:rgba(8,8,10,.94);--text-primary:#f5f5f7;--text-secondary:#8e8e93;--accent-color:#fff;--border-color:transparent;--border-width:0px;--blur-amount:0px;--pill-radius:14px;--font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;--app-font-size:18px;--app-spacing:12px;--shadow-style:none;--dock-bg:#0b0b0d;--emboss-btn:#111114;--emboss-light:rgba(255,255,255,.07);--emboss-dark:rgba(0,0,0,.9);--wallpaper-opacity:0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+[data-theme="oled"]{--dock-bg:#0b0b0d;--emboss-btn:#111114;--emboss-light:rgba(255,255,255,.07);--emboss-dark:rgba(0,0,0,.9);--bg-color:#000;--surface-color:rgba(255,255,255,.03);--surface-hover:rgba(255,255,255,.08);--drawer-bg:rgba(0,0,0,.97);--text-primary:#f7f7f7;--text-secondary:#76767c;--accent-color:#fff;--border-color:transparent;--border-width:0px;--shadow-style:none;--wallpaper-opacity:0}
+[data-theme="eink"]{--dock-bg:#f4f1ea;--emboss-btn:#f4f1ea;--emboss-light:#ffffff;--emboss-dark:rgba(120,110,90,.38);--bg-color:#f4f1ea;--surface-color:#ece8df;--surface-hover:#e2ddd2;--drawer-bg:#f4f1ea;--text-primary:#141413;--text-secondary:#5c5a54;--accent-color:#141413;--border-color:#141413;--border-width:1px;--shadow-style:none;--wallpaper-opacity:0}
+[data-theme="glass"]{--dock-bg:rgba(255,255,255,.08);--emboss-btn:rgba(255,255,255,.1);--emboss-light:rgba(255,255,255,.18);--emboss-dark:rgba(0,0,0,.35);--bg-color:#0d111a;--surface-color:rgba(255,255,255,.09);--surface-hover:rgba(255,255,255,.16);--drawer-bg:rgba(15,20,32,.78);--text-primary:#fff;--text-secondary:rgba(255,255,255,.68);--accent-color:#93c5fd;--border-color:rgba(255,255,255,.18);--border-width:1px;--shadow-style:0 8px 30px rgba(0,0,0,.25);--wallpaper-opacity:1}
+[data-theme="terminal"]{--dock-bg:#0c120e;--emboss-btn:#101812;--emboss-light:rgba(52,211,153,.10);--emboss-dark:rgba(0,0,0,.9);--bg-color:#090d0a;--surface-color:rgba(52,211,153,.05);--surface-hover:rgba(52,211,153,.12);--drawer-bg:rgba(9,13,10,.96);--text-primary:#34d399;--text-secondary:#10b98188;--accent-color:#6ee7b7;--border-color:rgba(52,211,153,.28);--border-width:1px;--font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;--shadow-style:none;--wallpaper-opacity:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:radial-gradient(circle at top,#1d2029 0%,#0b0c10 100%);display:flex;align-items:center;justify-content:center;font-family:var(--font-family);padding:16px;overflow:hidden}
+.phone-frame{position:relative;width:100%;max-width:400px;height:830px;max-height:100%;background:var(--bg-color);color:var(--text-primary);border-radius:44px;border:8px solid #22252e;box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;display:flex;flex-direction:column;transition:background-color .25s ease,color .25s ease}
+@media(max-width:480px){body{padding:0;background:var(--bg-color)}.phone-frame{max-width:100%;height:100%;border-radius:0;border:none;box-shadow:none}}
+.wallpaper-layer{position:absolute;inset:0;opacity:var(--wallpaper-opacity);pointer-events:none;transition:opacity .35s ease;z-index:0;background:radial-gradient(at 18% 22%,rgba(56,189,248,.42) 0,transparent 52%),radial-gradient(at 84% 18%,rgba(168,85,247,.38) 0,transparent 50%),radial-gradient(at 76% 80%,rgba(244,114,182,.34) 0,transparent 55%),radial-gradient(at 20% 85%,rgba(45,212,191,.32) 0,transparent 50%),#0b0f19}
+.status-bar{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 24px 8px;font-size:12px;font-weight:600;letter-spacing:.02em}
+.camera-cutout{width:12px;height:12px;border-radius:50%;background:#050505;border:1px solid rgba(255,255,255,.12)}
+.status-icons{display:flex;align-items:center;gap:7px}
+.status-icons svg{width:14px;height:14px;stroke:currentColor}
+.home-screen{position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:12px 24px;overflow:hidden;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+.home-screen.dimmed{transform:scale(.96);opacity:.25;pointer-events:none}
+.home-header{display:flex;align-items:flex-start;justify-content:space-between;margin-top:8px}
+.clock-group{display:flex;flex-direction:column;gap:4px}
+.brand{font-size:11px;font-weight:700;letter-spacing:.32em;color:var(--accent-color);opacity:.8;margin-bottom:6px}
+.clock-time{font-size:46px;font-weight:300;line-height:1;letter-spacing:-.03em}
+.clock-date{font-size:13px;color:var(--text-secondary);font-weight:500}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:var(--border-width) solid var(--border-color);background:var(--surface-color);backdrop-filter:blur(var(--blur-amount));-webkit-backdrop-filter:blur(var(--blur-amount));color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .18s ease,transform .15s ease}
+.icon-btn:hover{background:var(--surface-hover)}
+.icon-btn:active{transform:scale(.93)}
+.intention-box{margin-top:14px;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--pill-radius);background:var(--surface-color);border:var(--border-width) solid var(--border-color);backdrop-filter:blur(var(--blur-amount));-webkit-backdrop-filter:blur(var(--blur-amount))}
+.intention-box.hidden{display:none}
+.intention-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-color);flex-shrink:0}
+.intention-input{width:100%;background:transparent;border:none;outline:none;color:var(--text-primary);font-family:inherit;font-size:13px;user-select:text}
+.intention-input::placeholder,.home-search-input::placeholder,.drawer-search-input::placeholder{color:var(--text-secondary)}
+.pinned-wrapper{flex:1;display:flex;flex-direction:column;justify-content:flex-start;margin:12px -24px;padding:12px 24px;overflow-y:auto;scrollbar-width:none}
+.pinned-wrapper::-webkit-scrollbar,.apps-scroll::-webkit-scrollbar,.settings-sheet::-webkit-scrollbar{display:none}
+.pinned-list{display:flex;flex-direction:column;gap:var(--app-spacing);width:100%;margin:auto 0}
+.dock{display:none;flex-direction:column;align-items:center;gap:14px;width:64px;padding:14px 9px;margin:auto 18px auto 8px;border-radius:32px;background:linear-gradient(180deg,var(--emboss-light) 0%,transparent 45%),var(--dock-bg);box-shadow:8px 10px 22px var(--emboss-dark),-5px -5px 14px var(--emboss-light),inset 0 1px 0 var(--emboss-light),inset 0 0 0 1px var(--emboss-light);flex-shrink:0}
+[data-theme="glass"] .dock{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.dock-on .pinned-list{display:none}
+.dock-on .dock{display:flex}
+.dock-btn{width:46px;height:46px;border-radius:var(--pill-radius);border:none;background:linear-gradient(145deg,var(--emboss-light) 0%,transparent 55%),var(--emboss-btn);color:var(--accent-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:3px 4px 9px var(--emboss-dark),-2px -2px 7px var(--emboss-light),inset 0 1px 0 var(--emboss-light);transition:box-shadow .15s ease,transform .12s ease}
+[data-theme="glass"] .dock-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.1)}
+.dock-btn:active{box-shadow:inset 3px 3px 7px var(--emboss-dark),inset -2px -2px 6px var(--emboss-light);transform:scale(.96)}
+[data-theme="glass"] .dock-btn:active{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.dock-btn svg{width:22px;height:22px}
+.dock-add{position:relative;margin-top:8px;color:var(--text-secondary)}
+.dock-add::before{content:"";position:absolute;top:-9px;left:10px;right:10px;height:1px;background:var(--emboss-light)}
+.align-left .pinned-item{justify-content:flex-start;text-align:left}
+.align-center .pinned-item{justify-content:center;text-align:center}
+.align-right .pinned-item{justify-content:flex-end;text-align:right}
+.pinned-item{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:var(--pill-radius);background:var(--surface-color);border:var(--border-width) solid var(--border-color);backdrop-filter:blur(var(--blur-amount));-webkit-backdrop-filter:blur(var(--blur-amount));box-shadow:var(--shadow-style);color:var(--text-primary);font-size:var(--app-font-size);font-weight:450;cursor:pointer;transition:background .16s ease,transform .14s ease}
+.pinned-item:hover{background:var(--surface-hover)}
+.pinned-item:active{transform:scale(.98)}
+.app-icon-wrap{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-color);flex-shrink:0}
+.hide-icons .app-icon-wrap{display:none}
+.pinned-empty{font-size:13px;color:var(--text-secondary);text-align:center;padding:18px;border:1px dashed var(--text-secondary);border-radius:var(--pill-radius);opacity:.75}
+.bottom-dock{display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.all-apps-row{display:flex;justify-content:center}
+.search-pill{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;background:var(--surface-color);border:var(--border-width) solid var(--border-color);backdrop-filter:blur(var(--blur-amount));-webkit-backdrop-filter:blur(var(--blur-amount));box-shadow:var(--shadow-style)}
+.search-pill svg{width:17px;height:17px;color:var(--text-secondary);flex-shrink:0}
+.home-search-input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text-primary);font-family:inherit;font-size:14px;user-select:text}
+.drawer-trigger{background:transparent;border:none;color:var(--text-secondary);font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .15s ease,background .15s ease}
+.drawer-trigger:hover{color:var(--text-primary);background:var(--surface-hover)}
+.drawer-sheet{position:absolute;inset:0;z-index:20;background:var(--drawer-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;flex-direction:column;padding:46px 18px 26px 22px;transform:translateY(100%);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.drawer-sheet.open,.settings-sheet.open{transform:translateY(0)}
+.drawer-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-right:10px}
+.drawer-search-box{flex:1;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:999px;background:var(--surface-color);border:var(--border-width) solid var(--border-color)}
+.drawer-search-input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text-primary);font-family:inherit;font-size:15px;user-select:text}
+.clear-btn{background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;display:none}
+.clear-btn.visible{display:inline-block}
+.drawer-body{position:relative;flex:1;display:flex;overflow:hidden}
+.apps-scroll{flex:1;overflow-y:auto;padding-right:26px;padding-bottom:24px;scrollbar-width:none}
+.letter-header{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text-secondary);margin:14px 0 6px 6px;text-transform:uppercase}
+.drawer-app-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--pill-radius);margin-bottom:4px;cursor:pointer;transition:background .15s ease}
+.drawer-app-row:hover{background:var(--surface-hover)}
+.drawer-app-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.drawer-app-name{font-size:16px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin-toggle-btn{width:32px;height:32px;border-radius:50%;border:none;background:transparent;color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:color .15s ease,background .15s ease}
+.pin-toggle-btn:hover{background:var(--surface-color);color:var(--text-primary)}
+.pin-toggle-btn.pinned{color:var(--accent-color)}
+.az-rail{position:absolute;right:0;top:4px;bottom:8px;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;touch-action:none;z-index:5}
+.az-letter{font-size:10px;font-weight:600;color:var(--text-secondary);line-height:1;padding:1px 4px;border-radius:4px;transition:color .1s ease,transform .1s ease}
+.az-letter.active{color:var(--accent-color);transform:scale(1.3);font-weight:800}
+.az-bubble{position:absolute;right:36px;top:50%;transform:translateY(-50%) scale(.85);width:52px;height:52px;border-radius:50%;background:var(--text-primary);color:var(--bg-color);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .12s ease,transform .12s ease;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:15}
+.az-bubble.visible{opacity:1;transform:translateY(-50%) scale(1)}
+.settings-sheet{position:absolute;inset:0;z-index:25;background:var(--drawer-bg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;flex-direction:column;padding:48px 22px 30px;transform:translateY(100%);transition:transform .3s cubic-bezier(.22,1,.36,1);overflow-y:auto;scrollbar-width:none}
+.sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.sheet-title{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.control-section{margin-bottom:20px}
+.control-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:10px;display:flex;justify-content:space-between}
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.theme-card{padding:12px;border-radius:14px;border:1.5px solid var(--border-color);background:var(--surface-color);color:var(--text-primary);text-align:left;font-family:inherit;cursor:pointer;transition:border-color .15s ease}
+.theme-card.active{border-color:var(--accent-color);background:var(--surface-hover)}
+.theme-card-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.theme-card-desc{font-size:11px;color:var(--text-secondary)}
+.segmented-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-color);padding:4px;border-radius:12px;border:var(--border-width) solid var(--border-color)}
+.seg-btn{padding:8px 6px;border:none;border-radius:9px;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}
+.seg-btn.active{background:var(--text-primary);color:var(--bg-color)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--surface-color);border:var(--border-width) solid var(--border-color);margin-bottom:8px;cursor:pointer}
+.toggle-row span{font-size:14px;font-weight:500}
+.switch-pill{width:42px;height:24px;border-radius:999px;background:var(--text-secondary);position:relative;transition:background .2s ease}
+.switch-pill::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--bg-color);transition:transform .2s ease}
+.switch-pill.on{background:var(--accent-color)}
+.switch-pill.on::after{transform:translateX(18px)}
+.slider-group{padding:12px 14px;border-radius:14px;background:var(--surface-color);border:var(--border-width) solid var(--border-color);margin-bottom:10px}
+input[type=range]{width:100%;accent-color:var(--accent-color);cursor:pointer}
+.reset-btn{width:100%;padding:12px;border-radius:14px;border:1px solid var(--border-color);background:var(--surface-color);color:var(--text-primary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-top:6px}
+.reset-btn:hover{background:var(--surface-hover)}
+.app-launch-overlay{position:absolute;inset:0;z-index:28;background:var(--bg-color);display:flex;flex-direction:column;padding:52px 24px 34px;transform:scale(.92);opacity:0;pointer-events:none;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+.app-launch-overlay.active{transform:scale(1);opacity:1;pointer-events:auto}
+.sim-app-header{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--surface-hover)}
+.sim-app-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;color:var(--text-secondary)}
+.sim-app-card{width:100%;padding:20px;border-radius:18px;background:var(--surface-color);border:var(--border-width) solid var(--border-color);color:var(--text-primary);font-size:14px;line-height:1.5}
+.gesture-bar-zone{position:relative;z-index:40;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.gesture-pill{width:118px;height:4px;border-radius:999px;background:var(--text-primary);opacity:.45;transition:opacity .15s ease,width .15s ease}
+.gesture-bar-zone:hover .gesture-pill{opacity:.9;width:132px}
+.toast-msg{position:absolute;bottom:38px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--text-primary);color:var(--bg-color);padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:50;white-space:nowrap}
+.toast-msg.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.home-screen{transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .3s ease,filter .3s ease}
+.home-screen.dimmed{transform:scale(.94);opacity:.2;filter:blur(3px)}
+.drawer-sheet,.settings-sheet{transition:transform .42s cubic-bezier(.16,1,.3,1)}
+.app-launch-overlay{transform:scale(.2);border-radius:32px;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .24s ease,border-radius .42s ease}
+.app-launch-overlay.active{transform:scale(1);border-radius:0}
+.switch-pill::after{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.dock{transition:background-color .35s ease}
+.dock-btn{transition:box-shadow .2s ease,transform .22s cubic-bezier(.34,1.56,.64,1),background-color .35s ease,color .35s ease}
+.dock-on .dock{animation:dockSlide .55s cubic-bezier(.16,1,.3,1) backwards}
+.dock-btn.intro{animation:dockIn .55s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(min(var(--i,0),10)*45ms + 140ms)}
+.drawer-sheet.enter .drawer-app-row,.drawer-sheet.enter .letter-header{animation:rowIn .42s cubic-bezier(.22,1,.36,1) backwards}
+.drawer-sheet.enter .letter-header{animation-delay:100ms}
+.drawer-sheet.enter .drawer-app-row{animation-delay:calc(var(--i,0)*26ms + 120ms)}
+.pin-toggle-btn.pop svg{animation:starPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes dockSlide{from{opacity:0;transform:translateX(-26px)}}
+@keyframes dockIn{from{opacity:0;transform:translateX(-14px) scale(.6)}}
+@keyframes rowIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes starPop{from{transform:scale(.4) rotate(-30deg)}}
+.dock-btn{position:relative;-webkit-touch-callout:none}
+.dock-btn[data-id]{touch-action:pan-y}
+.dock-edit .dock-btn{touch-action:none}
+.dock-del{display:none;position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:50%;background:#ff453a;color:#fff;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:2;cursor:pointer}
+.dock-del svg{width:11px;height:11px}
+.dock-edit .dock-del{display:flex}
+.dock-done{display:none;color:var(--accent-color)}
+.dock-edit .dock-done{display:inline-flex}
+.dock-edit .dock-btn[data-id]{animation:jiggle .26s ease-in-out infinite alternate}
+.dock-edit .dock-btn[data-id]:nth-child(even){animation-direction:alternate-reverse;animation-duration:.3s}
+.dock-btn.dragging{animation:none!important;transition:none!important;z-index:5;box-shadow:0 14px 28px rgba(0,0,0,.45)}
+.dock-btn.removing{animation:dockOut .18s ease forwards!important}
+.dock-btn.lifted{opacity:.25}
+.dock-ghost{position:absolute;z-index:27;display:flex;align-items:center;justify-content:center;border-radius:var(--pill-radius);background:var(--emboss-btn);color:var(--accent-color);box-shadow:0 14px 34px rgba(0,0,0,.35);pointer-events:none;transition:transform 100ms cubic-bezier(.2,.8,.2,1),opacity .22s ease}
+.dock-ghost svg{width:22px;height:22px}
+.drawer-sheet.pick .pin-toggle-btn{display:none}
+@keyframes jiggle{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@keyframes dockOut{to{opacity:0;transform:scale(.3)}}
+.status-bar{padding-bottom:2px}
+.home-screen{padding-top:0}
+.home-header{margin-top:0;align-items:center}
+.clock-group{gap:2px}
+.brand{margin-bottom:0;font-size:12px}
+.icon-btn.settings-btn{width:44px;height:44px;border-radius:min(var(--pill-radius),22px);background:linear-gradient(145deg,var(--emboss-light) 0%,transparent 55%),var(--emboss-btn);box-shadow:3px 4px 9px var(--emboss-dark),-2px -2px 7px var(--emboss-light),inset 0 1px 0 var(--emboss-light);transition:box-shadow .2s ease,transform .22s cubic-bezier(.34,1.56,.64,1),background-color .35s ease}
+.icon-btn.settings-btn:hover{filter:brightness(1.12)}
+.icon-btn.settings-btn:active{transform:scale(.94);box-shadow:inset 3px 3px 7px var(--emboss-dark),inset -2px -2px 6px var(--emboss-light)}
+[data-theme="glass"] .icon-btn.settings-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.12)}
+.settings-btn line{opacity:.5}
+.settings-btn .k{fill:var(--accent-color);stroke:var(--emboss-btn);stroke-width:1.6;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.settings-btn:hover .k1,.settings-btn:active .k1{transform:translateX(-5px)}
+.settings-btn:hover .k2,.settings-btn:active .k2{transform:translateX(7px)}
+.settings-btn:hover .k3,.settings-btn:active .k3{transform:translateX(-4px)}
+.dock-on .dock{animation:none;transform:translateX(-150px) scale(.9);opacity:0;visibility:hidden;pointer-events:none;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .35s ease,visibility 0s .6s,background-color .35s ease}
+.dock-on.dock-open .dock{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .7s cubic-bezier(.22,1.15,.36,1),opacity .35s ease,visibility 0s,background-color .35s ease}
+.dock-handle{display:none;position:absolute;left:0;top:50%;z-index:12;width:24px;height:64px;transform:translateY(-50%);border:none;border-radius:0 14px 14px 0;background:linear-gradient(145deg,var(--emboss-light) 0%,transparent 60%),var(--emboss-btn);color:var(--accent-color);align-items:center;justify-content:center;cursor:pointer;box-shadow:3px 3px 10px var(--emboss-dark),inset 0 1px 0 var(--emboss-light);transition:transform .7s cubic-bezier(.22,1.15,.36,1),border-radius .4s ease,box-shadow .3s ease}
+.dock-on .dock-handle{display:flex}
+.dock-handle svg{width:14px;height:14px;transition:transform .55s cubic-bezier(.34,1.56,.64,1);animation:nudge 2.2s ease-in-out infinite}
+.dock-open .dock-handle{transform:translateY(-50%) translateX(102px);border-radius:14px}
+.dock-open .dock-handle svg{transform:rotate(180deg);animation:none}
+[data-theme="glass"] .dock-handle{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@keyframes nudge{0%,100%{transform:translateX(-1px)}50%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="phone-frame" id="phoneFrame" data-theme="oled">
+  <div class="wallpaper-layer" aria-hidden="true"></div>
+
+  <header class="status-bar">
+    <span id="statusTime">09:40</span>
+    
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
+      <span>94%</span>
+    </div>
+  </header>
+
+  <section class="home-screen align-left" id="homeScreen">
+    <button class="dock-handle" id="dockHandle" type="button" aria-label="Show dock" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+    <div>
+      <div class="home-header">
+        <div class="clock-group">
+          <div class="brand">AUZ</div>
+          
+          <div class="clock-date" id="heroDate">Fri, Dec 4</div>
+        </div>
+        <button class="icon-btn settings-btn" id="openSettingsBtn" title="AUZ Settings" aria-label="AUZ Settings">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/><circle class="k k1" cx="15" cy="6" r="2.6"/><circle class="k k2" cx="8" cy="12" r="2.6"/><circle class="k k3" cx="14" cy="18" r="2.6"/></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <div class="pinned-wrapper"><div class="pinned-list" id="pinnedList"></div><div class="dock" id="dock" aria-label="Dock"></div></div>
+
+    <div class="bottom-dock">
+      <div class="all-apps-row">
+        
+        
+        <button class="drawer-trigger" id="openDrawerBtn" type="button">All Apps ↑</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="drawer-sheet" id="drawerSheet" aria-label="All Apps Drawer">
+    <div class="drawer-top">
+      <div class="drawer-search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="drawer-search-input" id="drawerSearchInput" placeholder="Filter 26 installed apps..." autocomplete="off" />
+        <button class="clear-btn" id="clearSearchBtn" type="button" aria-label="Clear Search">✕</button>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" title="Close Drawer" aria-label="Close Drawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="apps-scroll" id="appsScrollList"></div>
+      <div class="az-bubble" id="azBubble">A</div>
+      <nav class="az-rail" id="azRail" aria-label="Alphabetical Index"></nav>
+    </div>
+  </section>
+
+  <section class="settings-sheet" id="settingsSheet" aria-label="AUZ Settings">
+    <div class="sheet-header">
+      <h2 class="sheet-title">AUZ Settings</h2>
+      <button class="icon-btn" id="closeSettingsBtn" aria-label="Close Settings">✕</button>
+    </div>
+    <div class="control-section">
+      <div class="control-label"><span>Theme Preset</span></div>
+      <div class="theme-grid" id="themeGrid">
+        <button class="theme-card active" data-preset="oled" type="button"><div class="theme-card-title">OLED Void</div><div class="theme-card-desc">Pure #000 black, zero borders</div></button>
+        <button class="theme-card" data-preset="eink" type="button"><div class="theme-card-title">E-Ink Paper</div><div class="theme-card-desc">Warm paper, crisp 1px ink</div></button>
+        <button class="theme-card" data-preset="glass" type="button"><div class="theme-card-title">Frosted Glass</div><div class="theme-card-desc">Translucent mesh wallpaper</div></button>
+        <button class="theme-card" data-preset="terminal" type="button"><div class="theme-card-title">Terminal Mono</div><div class="theme-card-desc">Monospace emerald matrix</div></button>
+      </div>
+    </div>
+    <div class="control-section">
+      <div class="control-label"><span>Home Alignment</span></div>
+      <div class="segmented-row" id="alignmentControl">
+        <button class="seg-btn active" data-align="left" type="button">Left</button>
+        <button class="seg-btn" data-align="center" type="button">Center</button>
+        <button class="seg-btn" data-align="right" type="button">Right Thumb</button>
+      </div>
+    </div>
+    <div class="control-section">
+      <div class="control-label"><span>Minimalist Toggles</span></div>
+      <div class="toggle-row" id="toggleDockRow"><span>Left Embossed Dock</span><div class="switch-pill on" id="dockSwitch"></div></div>
+      <div class="toggle-row" id="toggleIconsRow"><span>Show Minimal App Icons</span><div class="switch-pill on" id="iconsSwitch"></div></div>
+      
+    </div>
+    <div class="control-section">
+      <div class="slider-group"><div class="control-label"><span>Font Size &amp; Spacing</span><span id="fontSizeVal">18px</span></div><input type="range" id="fontSizeSlider" min="15" max="23" value="18" /></div>
+      <div class="slider-group"><div class="control-label"><span>Glass Blur Radius</span><span id="blurVal">14px</span></div><input type="range" id="blurSlider" min="0" max="28" value="14" /></div>
+      <div class="slider-group"><div class="control-label"><span>Corner Roundness</span><span id="radiusVal">14px</span></div><input type="range" id="radiusSlider" min="0" max="26" value="14" /></div>
+    </div>
+    <button class="reset-btn" id="resetDefaultsBtn" type="button">Reset to Default Setup</button>
+  </section>
+
+  <section class="app-launch-overlay" id="appLaunchOverlay" aria-live="polite">
+    <div class="sim-app-header">
+      <div class="app-icon-wrap" id="simAppIcon"></div>
+      <h3 id="simAppTitle" style="font-size:20px;font-weight:600;">App Name</h3>
+    </div>
+    <div class="sim-app-body">
+      <div class="sim-app-card" id="simAppDesc">Simulated minimalist app view.</div>
+      <p style="font-size:12px;">Tap or swipe up the bottom gesture bar to return home.</p>
+    </div>
+  </section>
+
+  <div class="toast-msg" id="toastMsg">Pinned to Home</div>
+
+  <div class="gesture-bar-zone" id="gestureBar" title="Tap or swipe up to go home"><div class="gesture-pill"></div></div>
+</main>
+
+<script>
+const ic = (p) => `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${p}</svg>`;
+const APPS_CATALOG = [
+  { id:"authenticator", name:"Authenticator", desc:"2FA time-based security codes ready.", icon: ic('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>') },
+  { id:"browser", name:"Browser", desc:"Clean reader-mode web browser with zero clutter.", icon: ic('<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>') },
+  { id:"calculator", name:"Calculator", desc:"Instant arithmetic & unit conversions.", icon: ic('<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="16" y2="18"/>') },
+  { id:"calendar", name:"Calendar", desc:"Today’s schedule: 2 focused work blocks remaining.", icon: ic('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>') },
+  { id:"camera", name:"Camera", desc:"Viewfinder ready • 50MP RAW capture mode.", icon: ic('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>') },
+  { id:"clock", name:"Clock", desc:"Alarms, focus Pomodoro timer & world clock.", icon: ic('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>') },
+  { id:"contacts", name:"Contacts", desc:"Direct speed-dial & emergency contacts.", icon: ic('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>') },
+  { id:"docs", name:"Docs", desc:"Offline markdown and plain-text documents.", icon: ic('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>') },
+  { id:"files", name:"Files", desc:"Local storage: 48.2 GB available.", icon: ic('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>') },
+  { id:"fitness", name:"Fitness", desc:"6,420 steps today • Daily movement goal 80%.", icon: ic('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>') },
+  { id:"gallery", name:"Gallery", desc:"Local camera roll & curated albums.", icon: ic('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>') },
+  { id:"habits", name:"Habits", desc:"Read 20 pages • Hydrate • Zero doomscrolling.", icon: ic('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>') },
+  { id:"journal", name:"Journal", desc:"Daily evening reflection prompt ready.", icon: ic('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>') },
+  { id:"mail", name:"Mail", desc:"Inbox Zero achieved • 0 unread messages.", icon: ic('<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>') },
+  { id:"maps", name:"Maps", desc:"Offline transit & turn-by-turn navigation.", icon: ic('<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>') },
+  { id:"messages", name:"Messages", desc:"End-to-end encrypted SMS & RCS threads.", icon: ic('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') },
+  { id:"music", name:"Music", desc:"Lossless offline playlists & ambient focus mixes.", icon: ic('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>') },
+  { id:"notes", name:"Notes", desc:"Quick scratchpad synced locally in plain text.", icon: ic('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>') },
+  { id:"phone", name:"Phone", desc:"Keypad & recent calls ready.", icon: ic('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>') },
+  { id:"podcasts", name:"Podcasts", desc:"2 downloaded episodes ready for offline listening.", icon: ic('<circle cx="12" cy="11" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>') },
+  { id:"reader", name:"Reader", desc:"Distraction-free EPUB & RSS article reader.", icon: ic('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>') },
+  { id:"recorder", name:"Recorder", desc:"Voice memos with automatic local transcription.", icon: ic('<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>') },
+  { id:"settings", name:"System Settings", desc:"Network, Bluetooth, Display & Digital Wellbeing.", icon: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>') },
+  { id:"terminal", name:"Terminal", desc:"Local shell environment & SSH client.", icon: ic('<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>') },
+  { id:"wallet", name:"Wallet", desc:"NFC transit pass & boarding cards ready.", icon: ic('<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>') },
+  { id:"weather", name:"Weather", desc:"24°C Clear • Calm breeze, low humidity.", icon: ic('<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>') }
+];
+
+const STORAGE_KEY = "auz_launcher_state_v1";
+const DEFAULT_STATE = {
+  pinnedIds: ["phone","messages","camera","browser","notes","maps"],
+  theme: "oled", alignment: "left", showDock: true, showIcons: true, showIntention: true,
+  intentionText: "", fontSize: 18, blur: 14, radius: 14
+};
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_STATE, pinnedIds: [...DEFAULT_STATE.pinnedIds] };
+    return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+  } catch (e) { return { ...DEFAULT_STATE, pinnedIds: [...DEFAULT_STATE.pinnedIds] }; }
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+let state = loadState();
+
+const $ = (id) => document.getElementById(id);
+const phoneFrame = $("phoneFrame"), homeScreen = $("homeScreen"), pinnedList = $("pinnedList");
+
+const drawerSheet = $("drawerSheet"), drawerSearchInput = $("drawerSearchInput"), clearSearchBtn = $("clearSearchBtn");
+const appsScrollList = $("appsScrollList"), azRail = $("azRail"), azBubble = $("azBubble");
+const settingsSheet = $("settingsSheet"), appLaunchOverlay = $("appLaunchOverlay");
+const simAppTitle = $("simAppTitle"), simAppIcon = $("simAppIcon"), simAppDesc = $("simAppDesc"), toastMsg = $("toastMsg");
+
+let toastTimer = null;
+let justPinned = null, dockIntro = true, enterTimer = null, lastOrigin = "50% 90%";
+let pickMode = false;
+function showToast(msg) {
+  toastMsg.textContent = msg;
+  toastMsg.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 1800);
+}
+
+function updateClock() {
+  const now = new Date();
+  const t = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  $("statusTime").textContent = t;
+  
+  $("heroDate").textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+function applyVisualSettings() {
+  phoneFrame.setAttribute("data-theme", state.theme);
+  homeScreen.classList.remove("align-left", "align-center", "align-right");
+  homeScreen.classList.add("align-" + state.alignment);
+  phoneFrame.classList.toggle("hide-icons", !state.showIcons);
+  
+  
+  const root = document.documentElement.style;
+  root.setProperty("--app-font-size", state.fontSize + "px");
+  root.setProperty("--app-spacing", Math.max(8, Math.round(state.fontSize * 0.65)) + "px");
+  root.setProperty("--blur-amount", state.blur + "px");
+  root.setProperty("--pill-radius", state.radius + "px");
+  document.querySelectorAll(".theme-card").forEach((c) => c.classList.toggle("active", c.dataset.preset === state.theme));
+  document.querySelectorAll("#alignmentControl .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.align === state.alignment));
+  homeScreen.classList.toggle("dock-on", state.showDock);
+  $("dockSwitch").classList.toggle("on", state.showDock);
+  $("iconsSwitch").classList.toggle("on", state.showIcons);
+  
+  $("fontSizeSlider").value = state.fontSize; $("fontSizeVal").textContent = state.fontSize + "px";
+  $("blurSlider").value = state.blur; $("blurVal").textContent = state.blur + "px";
+  $("radiusSlider").value = state.radius; $("radiusVal").textContent = state.radius + "px";
+}
+
+let editMode = false, suppressClick = false, launching = false;
+
+function enterEdit() {
+  if (editMode) return;
+  editMode = true;
+  homeScreen.classList.add("dock-edit");
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  showToast("Drag to reorder • tap − to remove");
+}
+function exitEdit() {
+  if (!editMode) return;
+  editMode = false;
+  homeScreen.classList.remove("dock-edit");
+}
+
+function addToDock(app) {
+  if (state.pinnedIds.includes(app.id)) return;
+  state.pinnedIds.push(app.id);
+  saveState();
+  renderPinnedApps();
+  const top = appsScrollList.scrollTop;
+  renderDrawerApps(drawerSearchInput.value);
+  appsScrollList.scrollTop = top;
+  showToast("Added " + app.name + " to dock");
+}
+
+function removeFromDock(id) {
+  const app = APPS_CATALOG.find((a) => a.id === id);
+  const btn = $("dock").querySelector('.dock-btn[data-id="' + id + '"]');
+  const finish = () => {
+    state.pinnedIds = state.pinnedIds.filter((x) => x !== id);
+    saveState();
+    renderPinnedApps();
+    showToast("Removed " + (app ? app.name : "app") + " from dock");
+  };
+  if (btn) { btn.classList.add("removing"); setTimeout(finish, 180); } else finish();
+}
+
+function openFromDock(btn, app) {
+  if (launching || !app) return;
+  launching = true;
+  const fr = phoneFrame.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  const ghost = document.createElement("div");
+  ghost.className = "dock-ghost";
+  ghost.innerHTML = app.icon;
+  ghost.style.left = (br.left - fr.left) + "px";
+  ghost.style.top = (br.top - fr.top) + "px";
+  ghost.style.width = br.width + "px";
+  ghost.style.height = br.height + "px";
+  phoneFrame.appendChild(ghost);
+  btn.classList.add("lifted");
+  const dx = fr.width / 2 - (br.left - fr.left + br.width / 2);
+  const dy = fr.height / 2 - (br.top - fr.top + br.height / 2);
+  void ghost.offsetWidth;
+  ghost.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.7)";
+  setTimeout(() => {
+    lastOrigin = "50% 50%";
+    setDockOpen(false);
+    launchSimulatedApp(app);
+    ghost.style.opacity = "0";
+    setTimeout(() => { ghost.remove(); btn.classList.remove("lifted"); launching = false; }, 260);
+  }, 100);
+}
+
+let dockOpen = false;
+function setDockOpen(open) {
+  if (open === dockOpen) return;
+  dockOpen = open;
+  homeScreen.classList.toggle("dock-open", open);
+  const h = $("dockHandle");
+  h.setAttribute("aria-expanded", String(open));
+  h.setAttribute("aria-label", open ? "Hide dock" : "Show dock");
+  if (open) {
+    $("dock").querySelectorAll(".dock-btn").forEach((b, i) => {
+      b.classList.remove("intro");
+      void b.offsetWidth;
+      b.style.setProperty("--i", i);
+      b.classList.add("intro");
+    });
+  } else exitEdit();
+}
+
+function initDock() {
+  const dockEl = $("dock");
+  let press = null, timer = null;
+  dockEl.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest(".dock-btn[data-id]");
+    if (!btn || e.target.closest(".dock-del")) return;
+    press = { btn: btn, pid: e.pointerId, startY: e.clientY, dragging: false, grab: 0 };
+    if (!editMode) timer = setTimeout(() => { enterEdit(); suppressClick = true; }, 420);
+  });
+  dockEl.addEventListener("pointermove", (e) => {
+    if (!press || e.pointerId !== press.pid) return;
+    const moved = Math.abs(e.clientY - press.startY);
+    if (!editMode) { if (moved > 8) { clearTimeout(timer); press = null; } return; }
+    if (!press.dragging) {
+      if (moved < 6) return;
+      press.dragging = true;
+      suppressClick = true;
+      const r = press.btn.getBoundingClientRect();
+      press.grab = e.clientY - (r.top + r.height / 2);
+      press.btn.classList.add("dragging");
+      try { press.btn.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    const btn = press.btn, wrap = dockEl.parentElement, wr = wrap.getBoundingClientRect();
+    if (e.clientY < wr.top + 36) wrap.scrollTop -= 8;
+    else if (e.clientY > wr.bottom - 36) wrap.scrollTop += 8;
+    const want = e.clientY - press.grab;
+    const items = Array.from(dockEl.querySelectorAll(".dock-btn[data-id]"));
+    const others = items.filter((x) => x !== btn);
+    btn.style.transform = "none";
+    let idx = 0;
+    others.forEach((o) => { const r2 = o.getBoundingClientRect(); if (r2.top + r2.height / 2 < want) idx++; });
+    if (idx !== items.indexOf(btn)) dockEl.insertBefore(btn, others[idx] || dockEl.querySelector(".dock-add"));
+    const nr = btn.getBoundingClientRect();
+    btn.style.transform = "translateY(" + (want - (nr.top + nr.height / 2)) + "px) scale(1.1)";
+  });
+  const end = () => {
+    clearTimeout(timer);
+    const p = press;
+    press = null;
+    if (suppressClick) setTimeout(() => { suppressClick = false; }, 60);
+    if (!p || !p.dragging) return;
+    p.btn.classList.remove("dragging");
+    p.btn.style.transform = "";
+    state.pinnedIds = Array.from(dockEl.querySelectorAll(".dock-btn[data-id]")).map((x) => x.dataset.id);
+    saveState();
+    setTimeout(renderPinnedApps, 280);
+  };
+  dockEl.addEventListener("pointerup", end);
+  dockEl.addEventListener("pointercancel", end);
+  dockEl.addEventListener("click", (e) => {
+    if (suppressClick) { suppressClick = false; return; }
+    const del = e.target.closest(".dock-del");
+    if (del) { removeFromDock(del.closest(".dock-btn").dataset.id); return; }
+    if (e.target.closest(".dock-done")) { exitEdit(); return; }
+    if (e.target.closest(".dock-add")) { openDrawer("", true); return; }
+    const btn = e.target.closest(".dock-btn[data-id]");
+    if (!btn || editMode) return;
+    openFromDock(btn, APPS_CATALOG.find((a) => a.id === btn.dataset.id));
+  });
+  $("dockHandle").addEventListener("click", () => setDockOpen(!dockOpen));
+  homeScreen.addEventListener("click", (e) => {
+    if (e.target.closest("#dock") || e.target.closest("#dockHandle")) return;
+    if (editMode) exitEdit(); else if (dockOpen) setDockOpen(false);
+  });
+  let sx = 0, sy = 0;
+  homeScreen.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  homeScreen.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const fx = sx - phoneFrame.getBoundingClientRect().left;
+    if (dx > 0 && fx < 48 && state.showDock) setDockOpen(true);
+    else if (dx < 0 && dockOpen && !editMode) setDockOpen(false);
+  });
+}
+
+function renderDock() {
+  const dockEl = $("dock");
+  dockEl.innerHTML = "";
+  state.pinnedIds.map((id) => APPS_CATALOG.find((a) => a.id === id)).filter(Boolean).forEach((app, i) => {
+    const b = document.createElement("button");
+    b.className = "dock-btn"; b.type = "button"; b.title = app.name;
+    if (dockIntro) { b.classList.add("intro"); b.style.setProperty("--i", i); }
+    b.setAttribute("aria-label", app.name);
+    b.dataset.id = app.id;
+    b.innerHTML = app.icon + '<span class="dock-del" role="button" aria-label="Remove ' + app.name + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><line x1="6" y1="12" x2="18" y2="12"/></svg></span>';
+    b.addEventListener("animationend", (ev) => { if (ev.animationName === "dockIn") b.classList.remove("intro"); });
+    dockEl.appendChild(b);
+  });
+  const add = document.createElement("button");
+  add.className = "dock-btn dock-add"; add.type = "button"; add.title = "Add apps";
+  add.setAttribute("aria-label", "Add apps");
+  if (dockIntro) { add.classList.add("intro"); add.style.setProperty("--i", state.pinnedIds.length); }
+  add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+  
+  dockEl.appendChild(add);
+  const done = document.createElement("button");
+  done.className = "dock-btn dock-done"; done.type = "button"; done.title = "Done";
+  done.setAttribute("aria-label", "Done editing dock");
+  done.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>';
+  dockEl.appendChild(done);
+  dockIntro = false;
+}
+
+function renderPinnedApps() {
+  renderDock();
+  pinnedList.innerHTML = "";
+  const apps = state.pinnedIds.map((id) => APPS_CATALOG.find((a) => a.id === id)).filter(Boolean);
+  if (!apps.length) {
+    pinnedList.innerHTML = `<div class="pinned-empty">No pinned apps yet.<br/>Open <strong>All Apps</strong> below to pin your essentials.</div>`;
+    return;
+  }
+  apps.forEach((app) => {
+    const item = document.createElement("div");
+    item.className = "pinned-item";
+    item.setAttribute("role", "button");
+    item.setAttribute("tabindex", "0");
+    item.innerHTML = `<span class="app-icon-wrap">${app.icon}</span><span>${app.name}</span>`;
+    item.addEventListener("click", () => launchSimulatedApp(app));
+    pinnedList.appendChild(item);
+  });
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function renderDrawerApps(filterText = "") {
+  const query = filterText.trim().toLowerCase();
+  clearSearchBtn.classList.toggle("visible", query.length > 0);
+  const sorted = APPS_CATALOG.filter((a) => a.name.toLowerCase().includes(query) && !(pickMode && state.pinnedIds.includes(a.id))).sort((a, b) => a.name.localeCompare(b.name));
+  appsScrollList.innerHTML = "";
+  if (!sorted.length) {
+    appsScrollList.innerHTML = `<div style="text-align:center;padding:36px 12px;color:var(--text-secondary);font-size:14px;">No apps matching “${escapeHtml(filterText)}”</div>`;
+    return;
+  }
+  let currentLetter = "";
+  sorted.forEach((app, i) => {
+    const first = app.name[0].toUpperCase();
+    if (first !== currentLetter && !query) {
+      currentLetter = first;
+      const h = document.createElement("div");
+      h.className = "letter-header";
+      h.dataset.letter = first;
+      h.textContent = first;
+      appsScrollList.appendChild(h);
+    }
+    const pinned = state.pinnedIds.includes(app.id);
+    const row = document.createElement("div");
+    row.className = "drawer-app-row";
+    row.style.setProperty("--i", Math.min(i, 12));
+    row.innerHTML = `
+      <div class="drawer-app-left"><span class="app-icon-wrap">${app.icon}</span><span class="drawer-app-name">${app.name}</span></div>
+      <button class="pin-toggle-btn ${pinned ? "pinned" : ""} ${app.id === justPinned ? "pop" : ""}" type="button" title="${pinned ? "Unpin from Home" : "Pin to Home"}" aria-label="${pinned ? "Unpin" : "Pin"} ${app.name}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="${pinned ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>`;
+    row.querySelector(".drawer-app-left").addEventListener("click", () => (pickMode ? addToDock(app) : launchSimulatedApp(app)));
+    row.querySelector(".pin-toggle-btn").addEventListener("click", (e) => { e.stopPropagation(); togglePinApp(app); });
+    appsScrollList.appendChild(row);
+  });
+}
+
+function togglePinApp(app) {
+  const idx = state.pinnedIds.indexOf(app.id);
+  if (idx >= 0) {
+    state.pinnedIds.splice(idx, 1);
+    showToast("Unpinned " + app.name);
+  } else {
+    
+    state.pinnedIds.push(app.id);
+    justPinned = app.id;
+    showToast("Pinned " + app.name + " to Home");
+  }
+  saveState();
+  renderPinnedApps();
+  const top = appsScrollList.scrollTop;
+  renderDrawerApps(drawerSearchInput.value);
+  appsScrollList.scrollTop = top;
+  justPinned = null;
+}
+
+function initAzRail() {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  azRail.innerHTML = "";
+  alphabet.forEach((l) => {
+    const s = document.createElement("span");
+    s.className = "az-letter";
+    s.textContent = l;
+    s.dataset.letter = l;
+    azRail.appendChild(s);
+  });
+  let scrubbing = false;
+  function handleScrub(y) {
+    const rect = azRail.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(0.999, (y - rect.top) / rect.height));
+    const letter = alphabet[Math.floor(ratio * alphabet.length)];
+    azBubble.textContent = letter;
+    azBubble.classList.add("visible");
+    document.querySelectorAll(".az-letter").forEach((el) => el.classList.toggle("active", el.dataset.letter === letter));
+    const headers = Array.from(appsScrollList.querySelectorAll(".letter-header"));
+    const target = headers.find((h) => h.dataset.letter === letter) || headers.find((h) => h.dataset.letter > letter) || headers[headers.length - 1];
+    if (target) appsScrollList.scrollTop = target.offsetTop - appsScrollList.offsetTop;
+  }
+  function stop() {
+    scrubbing = false;
+    azBubble.classList.remove("visible");
+    document.querySelectorAll(".az-letter").forEach((el) => el.classList.remove("active"));
+  }
+  azRail.addEventListener("pointerdown", (e) => { scrubbing = true; azRail.setPointerCapture(e.pointerId); handleScrub(e.clientY); });
+  azRail.addEventListener("pointermove", (e) => { if (scrubbing) handleScrub(e.clientY); });
+  azRail.addEventListener("pointerup", stop);
+  azRail.addEventListener("pointercancel", stop);
+}
+
+function openDrawer(q = "", pick = false) {
+  pickMode = pick;
+  drawerSheet.classList.toggle("pick", pick);
+  drawerSearchInput.placeholder = pick ? "Tap an app to add to dock" : "Filter 26 installed apps...";
+  closeSettings(); closeSimulatedApp();
+  drawerSheet.classList.add("enter", "open");
+  clearTimeout(enterTimer);
+  enterTimer = setTimeout(() => drawerSheet.classList.remove("enter"), 900);
+  homeScreen.classList.add("dimmed");
+  drawerSearchInput.value = q;
+  renderDrawerApps(q);
+  setTimeout(() => drawerSearchInput.focus(), 160);
+}
+function closeDrawer() {
+  drawerSheet.classList.remove("open");
+  pickMode = false;
+  homeScreen.classList.remove("dimmed");
+  drawerSearchInput.blur();
+  
+}
+function openSettings() { closeDrawer(); closeSimulatedApp(); settingsSheet.classList.add("open"); homeScreen.classList.add("dimmed"); }
+function closeSettings() { settingsSheet.classList.remove("open"); homeScreen.classList.remove("dimmed"); }
+function launchSimulatedApp(app) {
+  closeDrawer(); closeSettings();
+  appLaunchOverlay.style.transformOrigin = lastOrigin;
+  simAppTitle.textContent = app.name;
+  simAppIcon.innerHTML = app.icon;
+  simAppDesc.textContent = app.desc;
+  appLaunchOverlay.classList.add("active");
+}
+function closeSimulatedApp() { appLaunchOverlay.classList.remove("active"); }
+function goHome() { exitEdit(); closeDrawer(); closeSettings(); closeSimulatedApp(); }
+
+
+$("openDrawerBtn").addEventListener("click", () => openDrawer(""));
+$("closeDrawerBtn").addEventListener("click", closeDrawer);
+drawerSearchInput.addEventListener("input", (e) => renderDrawerApps(e.target.value));
+clearSearchBtn.addEventListener("click", () => { drawerSearchInput.value = ""; renderDrawerApps(""); drawerSearchInput.focus(); });
+$("openSettingsBtn").addEventListener("click", openSettings);
+$("closeSettingsBtn").addEventListener("click", closeSettings);
+
+$("themeGrid").addEventListener("click", (e) => {
+  const card = e.target.closest(".theme-card");
+  if (!card) return;
+  state.theme = card.dataset.preset;
+  if (state.theme === "glass" && state.blur === 0) state.blur = 16;
+  saveState(); applyVisualSettings();
+});
+$("alignmentControl").addEventListener("click", (e) => {
+  const b = e.target.closest(".seg-btn");
+  if (!b) return;
+  state.alignment = b.dataset.align;
+  saveState(); applyVisualSettings();
+});
+$("toggleDockRow").addEventListener("click", () => { state.showDock = !state.showDock; saveState(); applyVisualSettings(); });
+$("toggleIconsRow").addEventListener("click", () => { state.showIcons = !state.showIcons; saveState(); applyVisualSettings(); });
+
+$("fontSizeSlider").addEventListener("input", (e) => { state.fontSize = Number(e.target.value); saveState(); applyVisualSettings(); });
+$("blurSlider").addEventListener("input", (e) => { state.blur = Number(e.target.value); saveState(); applyVisualSettings(); });
+$("radiusSlider").addEventListener("input", (e) => { state.radius = Number(e.target.value); saveState(); applyVisualSettings(); });
+
+$("resetDefaultsBtn").addEventListener("click", () => {
+  state = { ...DEFAULT_STATE, pinnedIds: [...DEFAULT_STATE.pinnedIds] };
+  saveState(); applyVisualSettings(); renderPinnedApps(); renderDrawerApps("");
+  showToast("AUZ reset to defaults");
+});
+
+const gestureBar = $("gestureBar");
+let touchStartY = 0;
+gestureBar.addEventListener("click", goHome);
+gestureBar.addEventListener("touchstart", (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+gestureBar.addEventListener("touchend", (e) => { if (touchStartY - e.changedTouches[0].clientY > 18) goHome(); });
+
+let homeTouchStartY = 0;
+homeScreen.addEventListener("touchstart", (e) => { homeTouchStartY = e.touches[0].clientY; }, { passive: true });
+homeScreen.addEventListener("touchend", (e) => { if (homeTouchStartY - e.changedTouches[0].clientY > 65 && !editMode && !e.target.closest("#dock")) openDrawer(""); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") goHome(); });
+
+applyVisualSettings();
+renderPinnedApps();
+renderDrawerApps();
+initAzRail();
+phoneFrame.addEventListener("pointerdown", (e) => {
+  const r = phoneFrame.getBoundingClientRect();
+  lastOrigin = (e.clientX - r.left) + "px " + (e.clientY - r.top) + "px";
+}, true);
+initDock();
+</script>
+</body>
+</html>

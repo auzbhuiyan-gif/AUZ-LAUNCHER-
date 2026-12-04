@@ -1,0 +1,7 @@
+{
+  "appId": "com.auz.launcher",
+  "appName": "AUZ Launcher",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#000000" }
+}

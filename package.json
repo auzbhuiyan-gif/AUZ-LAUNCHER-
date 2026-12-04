@@ -1,0 +1,13 @@
+{
+  "name": "auz-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AUZ Launcher prototype packaged as an Android app with Capacitor",
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}
